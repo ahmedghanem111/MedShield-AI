@@ -1,31 +1,83 @@
-.cursor/plans/
+# IDE / editor
+.cursor/
+.vscode/
+.idea/
+*.swp
+*.swo
 
-ai/.venv/
-ai/data/
-ai/dataset/
-ai/fake/**/*.jpg
-ai/fake/**/*.jpeg
-ai/fake/**/*.png
-ai/models/
-ai/*.pth
-ai/scripts/__pycache__
+# Gradio / local UI state
+.gradio/
 
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
+*.egg-info/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Virtual environments
 .venv/
+venv/
+env/
 
-# Environment secrets
+# Secrets / env
 .env
 .env.*
 !.env.example
 
 # Local databases
 *.db
+*.sqlite3
 
-# Temporary medical files
+# Model weights & checkpoints
+*.pth
+*.pt
+*.ckpt
+*.onnx
+checkpoints/
+**/checkpoints/
+
+# Datasets & medical volumes
+data/
+dataset/
+**/data/
+**/dataset/
+multitask_dataset/
+real_tumor_cache/
+tumor_texture_bank/
+fake_images/
+fake_masks/
+real_images/
+demo_formats/
 storage/
 tmp/
+*.nii
+*.nii.gz
+*.npy
+*.npz
+*.h5
+*.hdf5
+
+# Training artifacts / scratch media
+*_history.json
+fake_generation_manifest.json
+temp_slice/
+**/temp_slice/
+inference_example.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+
+*.py
+*.zip
+
+*.json
