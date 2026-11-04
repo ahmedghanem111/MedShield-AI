@@ -16,7 +16,6 @@ __pycache__/
 .pytest_cache/
 
 # Virtual environments
-venv/
 .venv/
 
 # Environment secrets
