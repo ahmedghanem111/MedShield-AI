@@ -1,4 +1,3 @@
-"""MedShield Gradio demo for multi-task MRI analysis."""
 
 from __future__ import annotations
 
@@ -26,22 +25,17 @@ def analyze(image, checkpoint_path: str):
     predictor = get_predictor(checkpoint_path.strip() if checkpoint_path else "")
     result = predictor.predict(image)
 
-    tumor_label = "Tumor detected" if result.has_tumor else "No tumor"
-    auth_label = "AI / synthetic" if result.is_fake else "Real scan"
+    tumor_label = "Tumor detected" if result.has_tumor else "No tumor detected"
+    auth_label = "AI-generated scan" if result.is_fake else "Real scan"
 
     summary = (
-        f"**Decision:** {result.decision}\n\n"
-        f"**Tumor:** {tumor_label} ({result.p_tumor:.1%})\n\n"
-        f"**Authenticity:** {auth_label} ({result.p_fake:.1%} fake probability)\n\n"
-        f"**Thresholds:** tumor≥{predictor.thr_tumor:.2f}, fake≥{predictor.thr_fake:.2f} "
-        f"(tumor also positive if segmentation finds a solid lesion)\n\n"
-        f"**Weights:** `{predictor.checkpoint_path.name}`"
+        f"### Analysis result\n\n"
+        f"**Scan type:** {auth_label}\n\n"
+        f"**Tumor status:** {tumor_label}"
     )
     return (
         summary,
         result.original,
-        result.tumor_overlay,
-        result.authenticity_overlay,
         result.segmentation_overlay,
     )
 
@@ -51,34 +45,30 @@ def build_ui(default_checkpoint: str) -> gr.Blocks:
         gr.Markdown(
             """
             # MedShield AI
-            Upload a brain MRI slice to run multi-task analysis:
-            tumor presence, authenticity (real vs AI-generated), and localization overlay.
+            Upload a brain MRI slice to see whether it is real or AI-generated,
+            whether a tumor is present, and where the tumor appears.
             """
         )
 
         with gr.Row():
             with gr.Column(scale=1):
                 image_in = gr.Image(type="pil", label="MRI slice", height=320)
-                ckpt_in = gr.Textbox(
-                    value=default_checkpoint,
-                    label="Checkpoint path",
-                    info="Defaults to medforge_multitask_best.pth",
-                )
+                ckpt_in = gr.State(default_checkpoint)
                 run_btn = gr.Button("Analyze", variant="primary")
                 summary = gr.Markdown()
 
             with gr.Column(scale=2):
                 with gr.Row():
                     out_orig = gr.Image(label="Input", height=260)
-                    out_tumor = gr.Image(label="Tumor attention", height=260)
-                with gr.Row():
-                    out_auth = gr.Image(label="Authenticity attention", height=260)
-                    out_seg = gr.Image(label="Segmentation overlay", height=260)
+                    out_tumor = gr.Image(
+                        label="Tumor highlighted in red",
+                        height=260,
+                    )
 
         run_btn.click(
             fn=analyze,
             inputs=[image_in, ckpt_in],
-            outputs=[summary, out_orig, out_tumor, out_auth, out_seg],
+            outputs=[summary, out_orig, out_tumor],
         )
 
     return demo
