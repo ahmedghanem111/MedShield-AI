@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --medshield-canvas: #080f1d;
+  --medshield-sidebar: #0d1728;
+  --medshield-panel: #111e32;
+  --medshield-border: rgba(51, 65, 85, .7);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f8fb; color: #12243a; font-family: Arial, Helvetica, sans-serif; }
+button, input { font: inherit; }
+::selection { background: #c8eef0; }
+
+.med-workspace {
+  min-height: 100vh;
+  background: var(--medshield-canvas);
+  color: #f1f5f9;
+}
+
+.med-panel {
+  border: 1px solid var(--medshield-border);
+  border-radius: 1rem;
+  background: var(--medshield-panel);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, .16);
+}
+
+.med-subpanel {
+  border: 1px solid var(--medshield-border);
+  border-radius: .75rem;
+  background: var(--medshield-sidebar);
+}
+
+.med-dropzone {
+  border: 1px dashed var(--medshield-border);
+  border-radius: 1rem;
+  background: var(--medshield-sidebar);
+}
+
+.med-dropzone.is-dragging {
+  border-color: rgba(103, 232, 249, .65);
+  background: rgba(34, 211, 238, .055);
+}
