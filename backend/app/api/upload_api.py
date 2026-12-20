@@ -1,13 +1,12 @@
-
 from datetime import timezone
-
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
-
+from sqlalchemy import func
 from app.core.queue import audit_queue
 from app.core.security import get_current_user_id
 from app.db.database import get_db
 from app.models.audit_model import AuditSession
+from app.schemas.audit_schema import AuditHistoryItem, AuditHistoryResponse
 from app.services.staging_storage import (
     store_encrypted_upload,
     delete_staged_upload,
@@ -21,6 +20,42 @@ from app.workers.audit_worker import process_audit
 
 
 router = APIRouter(prefix="/api/uploads", tags=["Uploads"])
+
+
+@router.get("/audits", response_model=AuditHistoryResponse)
+def list_audit_sessions(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+):
+    user_filter = AuditSession.user_id == user_id
+    total = db.query(func.count(AuditSession.id)).filter(user_filter).scalar() or 0
+    records = (
+        db.query(AuditSession)
+        .filter(user_filter)
+        .order_by(AuditSession.created_at.desc(), AuditSession.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+    items = []
+    for audit in records:
+        created_at = audit.created_at
+        if created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=timezone.utc)
+        items.append(
+            AuditHistoryItem(
+                audit_id=audit.id,
+                original_filename=audit.original_filename,
+                status=audit.status,
+                files_count=audit.files_count,
+                created_at=created_at,
+            )
+        )
+
+    return AuditHistoryResponse(items=items, total=total, limit=limit, offset=offset)
 
 
 @router.post("/zip", status_code=status.HTTP_202_ACCEPTED)
