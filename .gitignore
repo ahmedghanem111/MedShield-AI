@@ -56,6 +56,8 @@ fake_masks/
 real_images/
 demo_formats/
 multigen/
+ai/external_clinical/
+ai/external_gemini/
 storage/
 tmp/
 *.nii

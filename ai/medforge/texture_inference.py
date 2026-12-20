@@ -71,21 +71,23 @@ class TextureScanPredictor:
         if not ckpt.exists():
             raise FileNotFoundError(f"Texture detector checkpoint not found: {ckpt}")
         self.checkpoint_path = ckpt
+        self.model = self._load_model(ckpt)
+        self.img_size = IMG_SIZE
+
+    def _load_model(self, ckpt: Path) -> TextureAwareDetector:
         payload = torch.load(ckpt, map_location=self.device, weights_only=False)
-        self.model = TextureAwareDetector().to(self.device)
-        self.model.load_state_dict(payload["model_state"])
-        self.model.eval()
-        self.img_size = int(payload.get("img_size", IMG_SIZE))
+        model = TextureAwareDetector().to(self.device)
+        model.load_state_dict(payload["model_state"])
+        model.eval()
+        return model
 
     @torch.inference_mode()
     def predict_slice(self, image: Image.Image) -> dict:
         rgb_image = image.convert("RGB").resize((self.img_size, self.img_size), Image.BILINEAR)
         tensor, texture = to_tensors(rgb_image)
-        tumor, fake, seg, _ = self.model(
-            tensor[None].to(self.device),
-            texture[None].to(self.device),
-            use_texture=True,
-        )
+        image_t = tensor[None].to(self.device)
+        texture_t = texture[None].to(self.device)
+        tumor, fake, seg, _ = self.model(image_t, texture_t, use_texture=True)
         prob_tumor = float(torch.sigmoid(tumor).item())
         prob_fake = float(torch.sigmoid(fake).item())
         heat = torch.sigmoid(seg)[0, 0].detach().cpu().numpy()
