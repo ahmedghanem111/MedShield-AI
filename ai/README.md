@@ -1,33 +1,26 @@
-# MedShield AI
+# AI part
 
-Multi-task MRI analysis: tumor detection, authenticity (real vs synthetic), and localization.
+The model does three jobs:
 
-## Layout
+- detect a tumor
+- say if the image is real or fake
+- mark where the tumor is
 
-```text
-ai/
-  medforge/           # model + inference
-  app.py              # Gradio demo
-  medforge_finetune_braTS.ipynb
-  generate_fake_mri.ipynb
-```
+## Files
 
-Weights are local only (`*.pth` is gitignored). Place the trained file at:
+- `medforge/` model code
+- `app.py` demo page
+- `medforge_finetune_braTS.ipynb` training
+- `generate_fake_mri.ipynb` old fake images
+- `generate_monai_tumor_insert.ipynb` new fake images
 
-```text
-ai/medforge_multitask_best.pth
-```
-
-## Run the demo
+## Run
 
 ```bash
-cd ai
 pip install -r requirements.txt
 python app.py
 ```
 
-Open `http://127.0.0.1:7860`.
+Then open http://127.0.0.1:7860
 
-## Train
-
-Use `medforge_finetune_braTS.ipynb` (Restart kernel → Run All). The notebook writes `medforge_multitask_best.pth` in this folder.
+The weight file should be `medforge_multitask_best.pth` in this folder.

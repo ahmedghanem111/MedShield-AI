@@ -23,6 +23,7 @@ htmlcov/
 .venv/
 venv/
 env/
+ai/.venv/
 
 # Secrets / env
 .env
@@ -33,15 +34,16 @@ env/
 *.db
 *.sqlite3
 
-# Model weights & checkpoints
+# Model weights
 *.pth
 *.pt
 *.ckpt
 *.onnx
+*.safetensors
 checkpoints/
 **/checkpoints/
 
-# Datasets & medical volumes
+# Datasets and generated images
 data/
 dataset/
 **/data/
@@ -53,6 +55,7 @@ fake_images/
 fake_masks/
 real_images/
 demo_formats/
+multigen/
 storage/
 tmp/
 *.nii
@@ -62,7 +65,7 @@ tmp/
 *.h5
 *.hdf5
 
-# Training artifacts / scratch media
+# Training logs and generated records
 *_history.json
 fake_generation_manifest.json
 temp_slice/
@@ -76,9 +79,5 @@ Thumbs.db
 # Notebook checkpoints
 .ipynb_checkpoints/
 
-
-*.py
-!app.py
+# Archives
 *.zip
-
-*.json

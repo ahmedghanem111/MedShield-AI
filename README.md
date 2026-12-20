@@ -1,24 +1,19 @@
 # MedShield-AI
 
-Medical MRI authenticity and tumor analysis platform.
+This project checks brain MRI slices. It says if a slice is real or fake, and if it has a tumor.
 
-## Packages
+## Folders
 
-| Path | Role |
-|------|------|
-| `ai/` | Training notebooks, MedForge model, Gradio demo |
-| `backend/` | FastAPI services (auth, encrypted upload/audit) |
+- `ai/` has the model, the notebooks, and the demo
+- `backend/` has the website API (login and file upload)
 
-## Quick start (demo)
+## Run the demo
 
 ```bash
 cd ai
 pip install -r requirements.txt
-# place medforge_multitask_best.pth in this folder (not committed)
 python app.py
 ```
 
-## Notes
-
-- Model weights (`*.pth`) and datasets are excluded via `.gitignore`.
-- Train with `ai/medforge_finetune_braTS.ipynb`.
+Put the trained file `medforge_multitask_best.pth` in the `ai` folder first.
+The training notebook is `ai/medforge_finetune_braTS.ipynb`.

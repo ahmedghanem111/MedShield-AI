@@ -1,0 +1,7 @@
+{
+  "steps": 2500,
+  "rank": 8,
+  "pairs": 6000,
+  "model": "runwayml/stable-diffusion-inpainting",
+  "prompt": "axial brain MRI FLAIR, grayscale medical scan, irregular hyperintense glioma with soft edema inside the masked region, realistic radiology texture"
+}
