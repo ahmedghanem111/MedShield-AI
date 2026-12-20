@@ -8,21 +8,10 @@ import { Button } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
 import { authSession } from "@/services/auth-service";
 import { uploadService } from "@/services/upload-service";
-import type { AuditStatus, AuditStatusResponse } from "@/types";
+import { isFinished, statusLabels, statusStyles } from "@/lib/audit-status";
+import type { AuditStatusResponse } from "@/types";
 
 const PAGE_SIZE = 20;
-const statusLabels: Record<AuditStatus, string> = {
-  queued: "Queued",
-  processing: "Processing",
-  validated: "Validated",
-  failed: "Failed",
-};
-const statusStyles: Record<AuditStatus, string> = {
-  queued: "border-amber-300/15 bg-amber-300/10 text-amber-200",
-  processing: "border-blue-300/15 bg-blue-300/10 text-blue-200",
-  validated: "border-emerald-300/15 bg-emerald-300/10 text-emerald-200",
-  failed: "border-red-300/15 bg-red-300/10 text-red-200",
-};
 
 export default function DashboardPage() {
   const [audits, setAudits] = useState<AuditStatusResponse[]>([]);
@@ -60,7 +49,7 @@ export default function DashboardPage() {
     return () => { active = false; };
   }, [offset, refreshKey]);
 
-  const validatedCount = audits.filter((audit) => audit.status === "validated").length;
+  const validatedCount = audits.filter((audit) => isFinished(audit.status)).length;
   const processingCount = audits.filter((audit) => audit.status === "processing").length;
   const failedCount = audits.filter((audit) => audit.status === "failed").length;
   const partialHistory = total > audits.length;
@@ -72,7 +61,7 @@ export default function DashboardPage() {
 
   const stats = [
     { label: "Total Audits", value: total, note: "Across your account", icon: FileArchive, accent: "text-cyan-200", iconBg: "bg-cyan-300/10" },
-    { label: "Validated", value: validatedCount, note: countsNote, icon: BadgeCheck, accent: "text-emerald-200", iconBg: "bg-emerald-300/10" },
+    { label: "Completed", value: validatedCount, note: countsNote, icon: BadgeCheck, accent: "text-emerald-200", iconBg: "bg-emerald-300/10" },
     { label: "Processing", value: processingCount, note: countsNote, icon: Activity, accent: "text-blue-200", iconBg: "bg-blue-300/10" },
     { label: "Failed", value: failedCount, note: countsNote, icon: CircleX, accent: "text-red-200", iconBg: "bg-red-300/10" },
   ];
@@ -94,7 +83,7 @@ export default function DashboardPage() {
 
       {loading && audits.length === 0 && !error && <div className="flex min-h-60 flex-col items-center justify-center px-6 text-sm text-slate-400" role="status"><RefreshCw size={20} className="mb-3 animate-spin text-cyan-300"/>Loading your audit history…</div>}
 
-      {!loading && !error && total === 0 && <div className="flex min-h-72 flex-col items-center justify-center px-6 text-center"><div className="grid h-14 w-14 place-items-center rounded-2xl border border-cyan-300/10 bg-cyan-300/5 text-cyan-200"><ShieldCheck size={24}/></div><h3 className="mt-4 font-semibold text-white">No audits yet</h3><p className="mt-1 max-w-sm text-sm leading-6 text-slate-400">Submitted ZIP archives will appear here with their processing status.</p><Link href="/upload" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-[#07111f] transition hover:bg-cyan-300">Upload a scan <ArrowUpRight size={16}/></Link></div>}
+      {!loading && !error && total === 0 && <div className="flex min-h-72 flex-col items-center justify-center px-6 text-center"><div className="grid h-14 w-14 place-items-center rounded-2xl border border-cyan-300/10 bg-cyan-300/5 text-cyan-200"><ShieldCheck size={24}/></div><h3 className="mt-4 font-semibold text-white">No audits yet</h3><p className="mt-1 max-w-sm text-sm leading-6 text-slate-400">Submitted MRI scans will appear here with authenticity and tumor findings.</p><Link href="/upload" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-[#07111f] transition hover:bg-cyan-300">Upload a scan <ArrowUpRight size={16}/></Link></div>}
 
       {audits.length > 0 && <>
         <div className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300" tabIndex={0} aria-label="Audit history table; scroll horizontally to see all columns">
@@ -114,6 +103,6 @@ export default function DashboardPage() {
       </>}
     </section>
 
-    <section className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-cyan-300/10 bg-[#0d1728] p-6 sm:flex-row sm:items-center md:p-7"><div><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.12em] text-cyan-200"><Upload size={15}/> Ready for review</div><h2 className="mt-2 text-lg font-semibold text-white">Start a document audit</h2><p className="mt-1 text-sm text-slate-400">Select a ZIP archive to begin a secure review workflow.</p></div><Link href="/upload"><Button className="min-h-10 rounded-xl bg-cyan-400 px-4 text-sm font-semibold text-[#07111f] hover:bg-cyan-300">Upload archive <ArrowRight size={16}/></Button></Link></section>
+    <section className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-cyan-300/10 bg-[#0d1728] p-6 sm:flex-row sm:items-center md:p-7"><div><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.12em] text-cyan-200"><Upload size={15}/> Ready for review</div><h2 className="mt-2 text-lg font-semibold text-white">Start an MRI audit</h2><p className="mt-1 text-sm text-slate-400">Upload a scan, volume, or ZIP archive to run the detector.</p></div><Link href="/upload"><Button className="min-h-10 rounded-xl bg-cyan-400 px-4 text-sm font-semibold text-[#07111f] hover:bg-cyan-300">Upload scan <ArrowRight size={16}/></Button></Link></section>
   </AppLayout>;
 }

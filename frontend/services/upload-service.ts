@@ -1,17 +1,18 @@
 import { apiRequest } from "@/lib/api-client";
-import type { AuditHistoryResponse, AuditStatusResponse, ZipUploadResponse } from "@/types";
+import type { AuditDetailResponse, AuditHistoryResponse, ZipUploadResponse } from "@/types";
 
 export const uploadService = {
-  uploadZip: (file: File, token: string) => {
+  uploadScan: (file: File, token: string) => {
     const body = new FormData();
     body.append("file", file);
-    return apiRequest<ZipUploadResponse>("/api/uploads/zip", {
+    return apiRequest<ZipUploadResponse>("/api/uploads", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       body,
     }, 202);
   },
-  getAudit: (auditId: number, token: string) => apiRequest<AuditStatusResponse>(
+  uploadZip: (file: File, token: string) => uploadService.uploadScan(file, token),
+  getAudit: (auditId: number, token: string) => apiRequest<AuditDetailResponse>(
     `/api/uploads/audits/${auditId}`,
     { headers: { Authorization: `Bearer ${token}` } },
   ),
@@ -19,4 +20,12 @@ export const uploadService = {
     `/api/uploads/audits?limit=${limit}&offset=${offset}`,
     { headers: { Authorization: `Bearer ${token}` } },
   ),
+  getSliceImage: async (auditId: number, sliceIndex: number, kind: "preview" | "overlay" | "heatmap", token: string) => {
+    const response = await fetch(`/api/uploads/audits/${auditId}/slices/${sliceIndex}/${kind}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Could not load the result image.");
+    return URL.createObjectURL(await response.blob());
+  },
 };

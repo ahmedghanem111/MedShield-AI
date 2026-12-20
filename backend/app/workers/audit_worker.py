@@ -1,14 +1,16 @@
 import logging
+from datetime import datetime, timezone
+
 from sqlalchemy.orm import Session
+
 from app.db import base  # Register all SQLAlchemy models
 from app.db.database import SessionLocal
 from app.models.audit_model import AuditSession
-from datetime import datetime, timezone
+from app.services.inference_service import analyze_upload, dump_result
 from app.services.staging_storage import (
     delete_staged_upload,
     read_encrypted_upload,
 )
-from app.services.zip_service import validate_and_read_zip
 
 logger = logging.getLogger(__name__)
 
@@ -34,51 +36,42 @@ def process_audit(audit_id: int, storage_id: str) -> dict:
                 "message": "Audit is not queued",
             }
 
-        # Claim the audit before processing it.
         audit.status = "processing"
+        audit.error_message = None
         audit.updated_at = datetime.now(timezone.utc)
         db.commit()
         owns_processing = True
 
-        encrypted_zip = read_encrypted_upload(audit_id, storage_id)
-        files = validate_and_read_zip(encrypted_zip)
+        encrypted_upload = read_encrypted_upload(audit_id, storage_id)
+        result = analyze_upload(audit.id, audit.original_filename, encrypted_upload)
 
-        if len(files) != audit.files_count:
-            raise ValueError(
-                "ZIP file count does not match audit record"
-            )
-
-        # ZIP validation succeeded. AI inference will be added later.
-        audit.status = "validated"
+        audit.status = "completed"
+        audit.result_json = dump_result(result)
+        audit.files_count = result["summary"]["slices_count"]
         audit.updated_at = datetime.now(timezone.utc)
         db.commit()
         owns_processing = False
 
-        # File cleanup is separate from validation success.
-        # A cleanup error must not turn a validated audit into failed.
         try:
             deleted = delete_staged_upload(storage_id)
-
             if not deleted:
                 logger.warning(
                     "Staged file was already missing: audit_id=%s",
                     audit_id,
                 )
-
         except Exception:
             logger.exception(
-                "Could not delete staged file after validation: "
-                "audit_id=%s",
+                "Could not delete staged file after analysis: audit_id=%s",
                 audit_id,
             )
 
         return {
             "audit_id": audit_id,
-            "status": "validated",
-            "files_count": len(files),
+            "status": "completed",
+            "files_count": result["summary"]["slices_count"],
         }
 
-    except Exception:
+    except Exception as exc:
         db.rollback()
 
         if owns_processing:
@@ -91,6 +84,7 @@ def process_audit(audit_id: int, storage_id: str) -> dict:
 
                 if audit is not None and audit.status == "processing":
                     audit.status = "failed"
+                    audit.error_message = str(exc)[:500]
                     audit.updated_at = datetime.now(timezone.utc)
                     db.commit()
 

@@ -34,6 +34,12 @@ except ZipValidationError:
     print("Unsupported extension: PASS")
 
 
+# Test 2b: NIfTI gzip names are accepted
+files = validate_and_read_zip(make_zip("brain.nii.gz", b"nifti-bytes"))
+assert files[0]["filename"] == "brain.nii.gz"
+print("NIfTI ZIP member: PASS")
+
+
 # Test 3: Path traversal
 try:
     validate_and_read_zip(make_zip("../outside.png", b"test"))

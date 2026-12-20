@@ -1,4 +1,3 @@
-
 """Validate ZIP uploads without extracting files to disk."""
 
 from io import BytesIO
@@ -7,25 +6,38 @@ import re
 import stat
 import zipfile
 
-MAX_ARCHIVE_SIZE = 25 * 1024 * 1024  # 25 MB
-MAX_FILES = 100
-MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB per file
-MAX_TOTAL_SIZE = 50 * 1024 * 1024  # 50 MB uncompressed
+MAX_ARCHIVE_SIZE = 80 * 1024 * 1024  # 80 MB
+MAX_FILES = 150
+MAX_FILE_SIZE = 40 * 1024 * 1024  # 40 MB per file
+MAX_TOTAL_SIZE = 160 * 1024 * 1024  # 160 MB uncompressed
 MAX_COMPRESSION_RATIO = 100
 
 ALLOWED_EXTENSIONS = {
     ".png",
     ".jpg",
     ".jpeg",
-    ".heic",
-    ".heif",
+    ".bmp",
+    ".tif",
+    ".tiff",
+    ".webp",
     ".dcm",
-    ".pdf",
+    ".dicom",
+    ".nii",
+    ".nii.gz",
+    ".h5",
+    ".hdf5",
 }
 
 
 class ZipValidationError(ValueError):
     """Raised when a ZIP archive violates upload security rules."""
+
+
+def file_extension(filename: str) -> str:
+    lower = filename.lower().strip()
+    if lower.endswith(".nii.gz"):
+        return ".nii.gz"
+    return PurePosixPath(lower).suffix
 
 
 def _validate_member_name(name: str) -> str:
@@ -54,7 +66,7 @@ def validate_and_read_zip(zip_bytes: bytes) -> list[dict]:
         raise ZipValidationError("The uploaded ZIP file is empty")
 
     if len(zip_bytes) > MAX_ARCHIVE_SIZE:
-        raise ZipValidationError("ZIP archive exceeds the 25 MB limit")
+        raise ZipValidationError("ZIP archive exceeds the 80 MB limit")
 
     if not zipfile.is_zipfile(BytesIO(zip_bytes)):
         raise ZipValidationError("Uploaded file is not a valid ZIP archive")
@@ -91,7 +103,7 @@ def validate_and_read_zip(zip_bytes: bytes) -> list[dict]:
                         "Password-protected ZIP entries are not supported"
                     )
 
-                extension = PurePosixPath(member.filename).suffix.lower()
+                extension = file_extension(member.filename)
 
                 if extension not in ALLOWED_EXTENSIONS:
                     raise ZipValidationError(
@@ -100,14 +112,14 @@ def validate_and_read_zip(zip_bytes: bytes) -> list[dict]:
 
                 if member.file_size > MAX_FILE_SIZE:
                     raise ZipValidationError(
-                        "A file exceeds the 20 MB per-file limit"
+                        "A file exceeds the 40 MB per-file limit"
                     )
 
                 total_size += member.file_size
 
                 if total_size > MAX_TOTAL_SIZE:
                     raise ZipValidationError(
-                        "Uncompressed ZIP contents exceed 50 MB"
+                        "Uncompressed ZIP contents exceed 160 MB"
                     )
 
                 if member.file_size > 0:
@@ -146,6 +158,6 @@ def validate_and_read_zip(zip_bytes: bytes) -> list[dict]:
         ) from exc
 
     if not extracted_files:
-        raise ZipValidationError("ZIP archive contains no supported files")
+        raise ZipValidationError("ZIP archive contains no supported MRI files")
 
     return extracted_files
