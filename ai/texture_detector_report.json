@@ -1,0 +1,135 @@
+{
+  "val_with_texture": {
+    "tumor": {
+      "f1": 0.9813,
+      "auc": 0.9984,
+      "acc": 0.9812
+    },
+    "fake": {
+      "f1": 0.9736,
+      "auc": 0.998,
+      "acc": 0.9831
+    },
+    "iou": 0.6865,
+    "by_generator": {
+      "medforge": {
+        "f1": 0.995,
+        "auc": 0.0,
+        "acc": 0.9901
+      },
+      "monai_ldm": {
+        "f1": 0.9988,
+        "auc": 0.0,
+        "acc": 0.9975
+      },
+      "real": {
+        "f1": 0.0,
+        "auc": -0.0003,
+        "acc": 0.9747
+      },
+      "real_tumor": {
+        "f1": 0.0,
+        "auc": -0.0008,
+        "acc": 0.9919
+      }
+    }
+  },
+  "val_backbone_only": {
+    "tumor": {
+      "f1": 0.9813,
+      "auc": 0.9984,
+      "acc": 0.9812
+    },
+    "fake": {
+      "f1": 0.9736,
+      "auc": 0.998,
+      "acc": 0.9831
+    },
+    "iou": 0.6865,
+    "by_generator": {
+      "medforge": {
+        "f1": 0.995,
+        "auc": 0.0,
+        "acc": 0.9901
+      },
+      "monai_ldm": {
+        "f1": 0.9988,
+        "auc": 0.0,
+        "acc": 0.9975
+      },
+      "real": {
+        "f1": 0.0,
+        "auc": -0.0003,
+        "acc": 0.9747
+      },
+      "real_tumor": {
+        "f1": 0.0,
+        "auc": -0.0008,
+        "acc": 0.9919
+      }
+    }
+  },
+  "leave_one_generator_out": {
+    "medforge": {
+      "tumor": {
+        "f1": 0.9846,
+        "auc": 0.9975,
+        "acc": 0.9857
+      },
+      "fake": {
+        "f1": 0.9486,
+        "auc": 0.9941,
+        "acc": 0.9734
+      },
+      "iou": 0.6599,
+      "by_generator": {
+        "medforge": {
+          "f1": 0.9523,
+          "auc": 0.0,
+          "acc": 0.909
+        },
+        "real": {
+          "f1": 0.0,
+          "auc": -0.0003,
+          "acc": 0.9962
+        },
+        "real_tumor": {
+          "f1": 0.0,
+          "auc": -0.0008,
+          "acc": 1.0
+        }
+      }
+    },
+    "monai_ldm": {
+      "tumor": {
+        "f1": 0.9245,
+        "auc": 0.9918,
+        "acc": 0.9525
+      },
+      "fake": {
+        "f1": 0.7176,
+        "auc": 0.9565,
+        "acc": 0.9619
+      },
+      "iou": 0.5731,
+      "by_generator": {
+        "monai_ldm": {
+          "f1": 0.7508,
+          "auc": 0.0,
+          "acc": 0.601
+        },
+        "real": {
+          "f1": 0.0,
+          "auc": -0.0003,
+          "acc": 0.9974
+        },
+        "real_tumor": {
+          "f1": 0.0,
+          "auc": -0.0008,
+          "acc": 0.9829
+        }
+      }
+    }
+  },
+  "note": "No Gemini or other editor images were in the dataset. Cross-check uses the two fake methods."
+}
