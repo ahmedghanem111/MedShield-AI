@@ -3,43 +3,66 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
-  --medshield-canvas: #080f1d;
-  --medshield-sidebar: #0d1728;
-  --medshield-panel: #111e32;
-  --medshield-border: rgba(51, 65, 85, .7);
+  color-scheme: dark;
+  --medshield-canvas: #07111c;
+  --medshield-sidebar: #0b1626;
+  --medshield-panel: #101c2e;
+  --medshield-border: rgba(148, 163, 184, 0.16);
+  --medshield-accent: #2dd4bf;
 }
+
 * { box-sizing: border-box; }
-body { margin: 0; background: #f5f8fb; color: #12243a; font-family: Arial, Helvetica, sans-serif; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--medshield-canvas);
+  color: #e8eef7;
+}
+
 button, input { font: inherit; }
-::selection { background: #c8eef0; }
+
+::selection { background: rgba(45, 212, 191, 0.28); }
 
 .med-workspace {
   min-height: 100vh;
-  background: var(--medshield-canvas);
-  color: #f1f5f9;
+  background:
+    radial-gradient(820px 380px at 12% -8%, rgba(45, 212, 191, 0.12), transparent 58%),
+    radial-gradient(640px 320px at 100% 0%, rgba(56, 189, 248, 0.08), transparent 52%),
+    var(--medshield-canvas);
+  color: #e8eef7;
 }
 
 .med-panel {
   border: 1px solid var(--medshield-border);
-  border-radius: 1rem;
-  background: var(--medshield-panel);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, .16);
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, rgba(16, 28, 46, 0.96), rgba(12, 22, 38, 0.96));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
 }
 
 .med-subpanel {
   border: 1px solid var(--medshield-border);
-  border-radius: .75rem;
-  background: var(--medshield-sidebar);
+  border-radius: 1rem;
+  background: rgba(8, 16, 28, 0.72);
 }
 
 .med-dropzone {
-  border: 1px dashed var(--medshield-border);
-  border-radius: 1rem;
-  background: var(--medshield-sidebar);
+  border: 1.5px dashed rgba(45, 212, 191, 0.28);
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(180deg, rgba(45, 212, 191, 0.05), rgba(8, 16, 28, 0.4)),
+    rgba(8, 16, 28, 0.7);
 }
 
 .med-dropzone.is-dragging {
-  border-color: rgba(103, 232, 249, .65);
-  background: rgba(34, 211, 238, .055);
+  border-color: rgba(45, 212, 191, 0.8);
+  background: rgba(45, 212, 191, 0.1);
+}
+
+.med-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5eead4;
 }

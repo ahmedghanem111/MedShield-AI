@@ -1,0 +1,742 @@
+{
+  "dataset_root": "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset",
+  "n_images": 7200,
+  "n_ok": 7200,
+  "n_corrupted": 0,
+  "corrupted": [],
+  "source_class_counts": {
+    "Training": {
+      "glioma": 1400,
+      "meningioma": 1400,
+      "notumor": 1400,
+      "pituitary": 1400
+    },
+    "Testing": {
+      "glioma": 400,
+      "meningioma": 400,
+      "notumor": 400,
+      "pituitary": 400
+    }
+  },
+  "split_class_counts": {
+    "train": {
+      "pituitary": 1157,
+      "glioma": 1190,
+      "notumor": 1089,
+      "meningioma": 1178
+    },
+    "val": {
+      "meningioma": 208,
+      "glioma": 210,
+      "pituitary": 205,
+      "notumor": 192
+    },
+    "test": {
+      "glioma": 386,
+      "meningioma": 398,
+      "notumor": 400,
+      "pituitary": 400
+    }
+  },
+  "split_sizes": {
+    "train": 4614,
+    "val": 815,
+    "test": 1584
+  },
+  "deduped_before_split": true,
+  "leakage": {
+    "train_val_md5_overlap": [],
+    "train_test_md5_overlap": [],
+    "val_test_md5_overlap": []
+  },
+  "size_stats": {
+    "width_min": 150,
+    "width_max": 1375,
+    "height_min": 167,
+    "height_max": 1446,
+    "unique_sizes": 447,
+    "modes": {
+      "L": 3067,
+      "RGB": 4129,
+      "RGBA": 3,
+      "P": 1
+    }
+  },
+  "duplicates": {
+    "exact_duplicate_groups": 153,
+    "exact_duplicate_examples": [
+      {
+        "md5": "00748c6aaa5c199b07f8fa7140fc19c1",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_286.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_397.jpg"
+        ],
+        "count": 2
+      },
+      {
+        "md5": "008c98403b057fc344bf0a9f2e7de6c2",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_17.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_306.jpg"
+        ],
+        "count": 2
+      },
+      {
+        "md5": "0140560cc9a91abc3e62e9e1bec6c5ea",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_1098.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_1155.jpg"
+        ],
+        "count": 2
+      },
+      {
+        "md5": "05c3caea567ffd77caf79c12654b87e5",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_221.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_430.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_883.jpg"
+        ],
+        "count": 3
+      },
+      {
+        "md5": "05fe39a899414d2dab6cad25c301b32c",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1393.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_642.jpg"
+        ],
+        "count": 2
+      },
+      {
+        "md5": "06c3e21e888012e7845da47b26b742e8",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_649.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_817.jpg"
+        ],
+        "count": 2
+      },
+      {
+        "md5": "0abe34033d22367d0fe55445050a6f7e",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_673.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_995.jpg"
+        ],
+        "count": 2
+      },
+      {
+        "md5": "0cc82102690c7ecbba7b211e9dca4da6",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_224.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_232.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_29.jpg"
+        ],
+        "count": 3
+      },
+      {
+        "md5": "15cf7ebeefbbb7e57abf759acc3af7ef",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_285.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_962.jpg"
+        ],
+        "count": 2
+      },
+      {
+        "md5": "1829d716613d6d3022da2f82368071ae",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1154.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1235.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1360.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_854.jpg"
+        ],
+        "count": 4
+      },
+      {
+        "md5": "19e1c11270a5105459a8f52090262d4a",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1244.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1392.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_781.jpg"
+        ],
+        "count": 3
+      },
+      {
+        "md5": "1b2d322078b0e4fe2357333142491edd",
+        "paths": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1309.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_699.jpg"
+        ],
+        "count": 2
+      }
+    ],
+    "identical_phash_groups": 592,
+    "near_duplicate_pairs_sampled": [
+      {
+        "phash_a": "d01f0bf02ff03cc3",
+        "phash_b": "d01f0ff02fe03cc3",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1141.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1238.jpg"
+        ]
+      },
+      {
+        "phash_a": "d01f0bf02ff03cc3",
+        "phash_b": "d01f0ef02ff03cc3",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1141.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1365.jpg"
+        ]
+      },
+      {
+        "phash_a": "d01f0ff02fe03cc3",
+        "phash_b": "d01f0ef02ff03cc3",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1238.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1365.jpg"
+        ]
+      },
+      {
+        "phash_a": "d01f5a693d712d70",
+        "phash_b": "d01f5a693d713564",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_1354.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\pituitary\\Te-pi_283.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f2f3d36e43292",
+        "phash_b": "c03f2f393ce43293",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_100.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\glioma\\Te-gl_192.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f6f702df03332",
+        "phash_b": "c03f6f742df03132",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_192.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\glioma\\Te-gl_80.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f6e2f3c257832",
+        "phash_b": "c03f6a2d3c2d7c32",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_376.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_526.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f6e2f3c257832",
+        "phash_b": "c03f6b6d3c257832",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_376.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_781.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f6a2d3c2d7c32",
+        "phash_b": "c03f6b6d3c257832",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_526.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_781.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f6a2d3c2d7c32",
+        "phash_b": "c03f6b2d342d7836",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_526.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_521.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f6b6d3c257832",
+        "phash_b": "c03f6b2d342d7836",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_781.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_521.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f7a602df03765",
+        "phash_b": "c03f7a702df06565",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_94.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\glioma\\Te-gl_21.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f7a7429f06527",
+        "phash_b": "c03f7a702df06565",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-aug-me_7.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\glioma\\Te-gl_21.jpg"
+        ]
+      },
+      {
+        "phash_a": "c03f2f3c3f243c32",
+        "phash_b": "c03f2f3c3f343832",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\glioma\\Te-gl_173.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\glioma\\Te-gl_286.jpg"
+        ]
+      },
+      {
+        "phash_a": "93cf6c906166b63c",
+        "phash_b": "93cf6c98616c363c",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1001.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_437.jpg"
+        ]
+      },
+      {
+        "phash_a": "97697e6b613261a4",
+        "phash_b": "97696e6b693261a4",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_666.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_718.jpg"
+        ]
+      },
+      {
+        "phash_a": "97693a68346526e7",
+        "phash_b": "97693e68346126e7",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1129.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_737.jpg"
+        ]
+      },
+      {
+        "phash_a": "c33c6b7a3cc2253c",
+        "phash_b": "c33c6b6a7cc02d3c",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1056.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1064.jpg"
+        ]
+      },
+      {
+        "phash_a": "c33c6b7a3cc2253c",
+        "phash_b": "c33c6b7a3ce32438",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1056.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1352.jpg"
+        ]
+      },
+      {
+        "phash_a": "c33c6b382ce33437",
+        "phash_b": "c33c6b3d2ce13433",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1145.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_344.jpg"
+        ]
+      },
+      {
+        "phash_a": "c33c6f702d6334c6",
+        "phash_b": "c33c6f70256734c6",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1152.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_296.jpg"
+        ]
+      },
+      {
+        "phash_a": "c33c6b7a3ce32438",
+        "phash_b": "c33c6b383ce3643c",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1352.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\glioma\\Te-gl_328.jpg"
+        ]
+      },
+      {
+        "phash_a": "c33c3d6b30693467",
+        "phash_b": "c33c3d6b30693565",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_316.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_923.jpg"
+        ]
+      },
+      {
+        "phash_a": "c36d2db030c333dd",
+        "phash_b": "c36d2cb230cb33cd",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1005.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1214.jpg"
+        ]
+      },
+      {
+        "phash_a": "c36d2cb230cb33cd",
+        "phash_b": "c36d2cb430db33c9",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1214.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_775.jpg"
+        ]
+      },
+      {
+        "phash_a": "c36d3fb438266196",
+        "phash_b": "c36d3bb4382661b6",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1144.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\notumor\\Te-no_223.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\notumor\\Te-no_59.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_287.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_419.jpg"
+        ]
+      },
+      {
+        "phash_a": "c36d3fa4389461b6",
+        "phash_b": "c36d3f343c9061b6",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1211.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_314.jpg"
+        ]
+      },
+      {
+        "phash_a": "c36d3fa4389461b6",
+        "phash_b": "c36d3f243c9461b6",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1211.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_626.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_665.jpg"
+        ]
+      },
+      {
+        "phash_a": "c36d3fa4389461b6",
+        "phash_b": "c36d3f34389461b6",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_1211.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\notumor\\Te-no_166.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\notumor\\Te-no_74.jpg"
+        ]
+      },
+      {
+        "phash_a": "c36d3f343c9061b6",
+        "phash_b": "c36d3f243c9461b6",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_314.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_626.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_665.jpg"
+        ]
+      },
+      {
+        "phash_a": "c36d3f343c9061b6",
+        "phash_b": "c36d3f34389461b6",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_314.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\notumor\\Te-no_166.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\notumor\\Te-no_74.jpg"
+        ]
+      },
+      {
+        "phash_a": "c36d3f243c9461b6",
+        "phash_b": "c36d3f34389461b6",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_626.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_665.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\notumor\\Te-no_166.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\notumor\\Te-no_74.jpg"
+        ]
+      },
+      {
+        "phash_a": "916f7bb06c9130c7",
+        "phash_b": "916f3fb06c9530c6",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_483.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_860.jpg"
+        ]
+      },
+      {
+        "phash_a": "956a3b6ca4633786",
+        "phash_b": "956a2b6cb463b386",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_101.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_197.jpg"
+        ]
+      },
+      {
+        "phash_a": "956a7a2d3c716135",
+        "phash_b": "956a7a2d3c657035",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1179.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_353.jpg"
+        ]
+      },
+      {
+        "phash_a": "956a7a3d643c6332",
+        "phash_b": "956a7a3d613c3332",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_276.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\glioma\\Te-gl_305.jpg"
+        ]
+      },
+      {
+        "phash_a": "956a2f3578a57470",
+        "phash_b": "956a2f357ca57031",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_481.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\glioma\\Te-gl_390.jpg"
+        ]
+      },
+      {
+        "phash_a": "956a3e3869702d67",
+        "phash_b": "956a3e7861782d63",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_885.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_59.jpg"
+        ]
+      },
+      {
+        "phash_a": "956a3a6b686065b7",
+        "phash_b": "956a3a6268e165b7",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_1264.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_1299.jpg"
+        ]
+      },
+      {
+        "phash_a": "d14e6f95251b3433",
+        "phash_b": "d14e6b95255b3433",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_560.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_958.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\notumor\\Te-no_221.jpg"
+        ]
+      },
+      {
+        "phash_a": "969678c9616d6665",
+        "phash_b": "96967959616d6661",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1366.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_702.jpg"
+        ]
+      },
+      {
+        "phash_a": "96cb69b46132b663",
+        "phash_b": "96cb68b56132b663",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_527.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\notumor\\Tr-no_874.jpg"
+        ]
+      },
+      {
+        "phash_a": "c08f7b056e8b356c",
+        "phash_b": "c08f7b076e993568",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1020.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_606.jpg"
+        ]
+      },
+      {
+        "phash_a": "c08f1edf38c83b61",
+        "phash_b": "c08f1edb38c93b70",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_278.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_365.jpg"
+        ]
+      },
+      {
+        "phash_a": "97682e68b5e6829b",
+        "phash_b": "97682e6831e6c69b",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_1292.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_574.jpg"
+        ]
+      },
+      {
+        "phash_a": "97683e6930b661a7",
+        "phash_b": "97683e6921b668a7",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_57.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_834.jpg"
+        ]
+      },
+      {
+        "phash_a": "954a6e3d78e73034",
+        "phash_b": "954a6ebd38e53035",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_486.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_867.jpg"
+        ]
+      },
+      {
+        "phash_a": "954a3a8d78b6619e",
+        "phash_b": "954a3aad7836619e",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_647.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\glioma\\Tr-gl_657.jpg"
+        ]
+      },
+      {
+        "phash_a": "954a4a97164f7f18",
+        "phash_b": "954a4a95144f7f5a",
+        "hamming": 4,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_616.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Testing\\meningioma\\Te-me_180.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\meningioma\\Tr-me_858.jpg"
+        ]
+      },
+      {
+        "phash_a": "954a356b55275395",
+        "phash_b": "954a356b55255b95",
+        "hamming": 2,
+        "paths_a": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_1252.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_396.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_461.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_476.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_528.jpg"
+        ],
+        "paths_b": [
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_1399.jpg",
+          "C:\\My-Folders\\My Projects\\Graduation Project\\MedShield-AI\\ai\\data\\brain-tumor-mri-dataset\\Training\\pituitary\\Tr-pi_195.jpg"
+        ]
+      }
+    ],
+    "cross_split_or_cross_label_leakage": []
+  },
+  "note": "masoudnickparvar/brain-tumor-mri-dataset contains only real MRI class labels (glioma, meningioma, notumor, pituitary). It has no fake labels."
+}

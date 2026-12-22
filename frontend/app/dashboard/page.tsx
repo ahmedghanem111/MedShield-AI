@@ -68,8 +68,8 @@ export default function DashboardPage() {
 
   return <AppLayout>
     <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
-      <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-cyan-300">Medical scan security</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-white md:text-[34px]">Dashboard</h1><p className="mt-2 max-w-xl text-sm leading-6 text-slate-400">Monitor your medical scan audits and processing activity.</p></div>
-      <div className="flex flex-wrap gap-3"><Button type="button" onClick={refresh} disabled={loading} className="min-h-10 rounded-xl border border-slate-700 bg-[#111e32] px-4 text-sm text-slate-200 hover:bg-slate-800"><RefreshCw size={16} className={loading ? "animate-spin" : ""}/>Refresh</Button><Link href="/upload"><Button className="min-h-10 rounded-xl bg-cyan-400 px-4 text-sm font-semibold text-[#07111f] hover:bg-cyan-300"><Upload size={16}/>Upload Scan</Button></Link></div>
+      <div><p className="med-kicker">Medical scan security</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-white md:text-[34px]">Dashboard</h1><p className="mt-2 max-w-xl text-sm leading-6 text-slate-400">Monitor your MRI analyses, authenticity findings, and processing activity.</p></div>
+      <div className="flex flex-wrap gap-3"><Button type="button" onClick={refresh} disabled={loading} className="min-h-10 rounded-xl border border-slate-700 bg-transparent px-4 text-sm text-slate-200 hover:bg-white/5"><RefreshCw size={16} className={loading ? "animate-spin" : ""}/>Refresh</Button><Link href="/upload"><Button className="min-h-10 rounded-xl px-4 text-sm font-semibold"><Upload size={16}/>Upload Scan</Button></Link></div>
     </div>
 
     <section aria-label="Audit statistics" className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -83,7 +83,7 @@ export default function DashboardPage() {
 
       {loading && audits.length === 0 && !error && <div className="flex min-h-60 flex-col items-center justify-center px-6 text-sm text-slate-400" role="status"><RefreshCw size={20} className="mb-3 animate-spin text-cyan-300"/>Loading your audit history…</div>}
 
-      {!loading && !error && total === 0 && <div className="flex min-h-72 flex-col items-center justify-center px-6 text-center"><div className="grid h-14 w-14 place-items-center rounded-2xl border border-cyan-300/10 bg-cyan-300/5 text-cyan-200"><ShieldCheck size={24}/></div><h3 className="mt-4 font-semibold text-white">No audits yet</h3><p className="mt-1 max-w-sm text-sm leading-6 text-slate-400">Submitted MRI scans will appear here with authenticity and tumor findings.</p><Link href="/upload" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-[#07111f] transition hover:bg-cyan-300">Upload a scan <ArrowUpRight size={16}/></Link></div>}
+      {!loading && !error && total === 0 && <div className="flex min-h-72 flex-col items-center justify-center px-6 text-center"><div className="grid h-14 w-14 place-items-center rounded-2xl border border-cyan-300/10 bg-cyan-300/5 text-cyan-200"><ShieldCheck size={24}/></div><h3 className="mt-4 font-semibold text-white">No audits yet</h3><p className="mt-1 max-w-sm text-sm leading-6 text-slate-400">Submitted MRI scans will appear here with authenticity and tumor findings.</p><Link href="/upload" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-400 px-4 py-2.5 text-sm font-semibold text-[#04211c] transition hover:bg-teal-300">Upload a scan <ArrowUpRight size={16}/></Link></div>}
 
       {audits.length > 0 && <>
         <div className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300" tabIndex={0} aria-label="Audit history table; scroll horizontally to see all columns">
@@ -103,6 +103,6 @@ export default function DashboardPage() {
       </>}
     </section>
 
-    <section className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-cyan-300/10 bg-[#0d1728] p-6 sm:flex-row sm:items-center md:p-7"><div><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.12em] text-cyan-200"><Upload size={15}/> Ready for review</div><h2 className="mt-2 text-lg font-semibold text-white">Start an MRI audit</h2><p className="mt-1 text-sm text-slate-400">Upload a scan, volume, or ZIP archive to run the detector.</p></div><Link href="/upload"><Button className="min-h-10 rounded-xl bg-cyan-400 px-4 text-sm font-semibold text-[#07111f] hover:bg-cyan-300">Upload scan <ArrowRight size={16}/></Button></Link></section>
+    <section className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-cyan-300/10 bg-[#0d1728] p-6 sm:flex-row sm:items-center md:p-7"><div><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.12em] text-cyan-200"><Upload size={15}/> Ready for review</div><h2 className="mt-2 text-lg font-semibold text-white">Start an MRI audit</h2><p className="mt-1 text-sm text-slate-400">Upload a scan, volume, or ZIP archive to check authenticity, tumor location, and tumor type.</p></div><Link href="/upload"><Button className="min-h-10 rounded-xl px-4 text-sm font-semibold">Upload scan <ArrowRight size={16}/></Button></Link></section>
   </AppLayout>;
 }

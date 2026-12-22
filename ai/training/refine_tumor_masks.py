@@ -1,13 +1,14 @@
-"""Repair tumor marking after the clinical fake fine-tune.
+"""Second pass after the clinical fine-tune.
 
-The fake head already catches the external clinical fakes. This pass puts
-BraTS masks back into the loss so healthy slices stop getting false lesions,
-while the labeled clinical scans stay correctly real or fake.
+Fake detection on the extra scans was already good.
+Healthy BraTS slices started getting false tumor marks, so I put the masks
+back in the loss and kept the clinical labels as they are.
 """
 
 from __future__ import annotations
 
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,10 @@ import torch
 import torch.nn.functional as F
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 from torch.utils.data import DataLoader, Dataset
+
+AI_ROOT = Path(__file__).resolve().parents[1]
+if str(AI_ROOT) not in sys.path:
+    sys.path.insert(0, str(AI_ROOT))
 
 from train_texture_aware_detector import (
     IMG_SIZE,
@@ -26,13 +31,12 @@ from train_texture_aware_detector import (
     to_tensors,
 )
 
-AI_ROOT = Path(__file__).resolve().parent
-EXTERNAL_DIR = AI_ROOT / "external_clinical"
-BACKUP_CKPT = AI_ROOT / "texture_detector_before_external.pth"
+CLINICAL_DIR = AI_ROOT / "extra_scans" / "clinical"
+BACKUP_CKPT = AI_ROOT / "checkpoints" / "texture_detector_before_clinical.pth"
 SEED = 42
 EPOCHS = 4
 BRATS_PER_EPOCH = 1600
-EXTERNAL_REPEATS = 36
+CLINICAL_REPEATS = 36
 LR = 1e-5
 
 
@@ -44,7 +48,7 @@ def set_seed(seed: int = SEED) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def label_external(path: Path) -> dict:
+def label_clinical(path: Path) -> dict:
     name = path.name.lower()
     is_fake = name.startswith("fake")
     has_tumor = is_fake or name.startswith("real4") or name.startswith("real5")
@@ -53,18 +57,18 @@ def label_external(path: Path) -> dict:
         "mask_path": None,
         "is_fake": int(is_fake),
         "has_tumor": int(has_tumor),
-        "source": "external",
+        "source": "clinical",
     }
 
 
-def load_external() -> list[dict]:
+def load_clinical() -> list[dict]:
     rows = []
-    for path in sorted(EXTERNAL_DIR.iterdir()):
+    for path in sorted(CLINICAL_DIR.iterdir()):
         if path.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
             continue
-        rows.append(label_external(path))
+        rows.append(label_clinical(path))
     if len(rows) < 8:
-        raise SystemExit("external_clinical does not contain the labeled MRI set")
+        raise SystemExit("extra_scans/clinical does not contain the labeled MRI set")
     return rows
 
 
@@ -92,8 +96,8 @@ def augment_brats(img: Image.Image, mask: np.ndarray) -> tuple[Image.Image, np.n
     return out.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR), mask
 
 
-class RepairDataset(Dataset):
-    def __init__(self, brats_rows: list[dict], external_rows: list[dict]):
+class MaskDataset(Dataset):
+    def __init__(self, brats_rows: list[dict], clinical_rows: list[dict]):
         healthy = [r for r in brats_rows if not r["has_tumor"] and not r["is_fake"]]
         tumor = [r for r in brats_rows if r["has_tumor"] and not r["is_fake"]]
         fake = [r for r in brats_rows if r["is_fake"]]
@@ -114,8 +118,8 @@ class RepairDataset(Dataset):
                     "source": "brats",
                 }
             )
-        for _ in range(EXTERNAL_REPEATS):
-            self.samples.extend(external_rows)
+        for _ in range(CLINICAL_REPEATS):
+            self.samples.extend(clinical_rows)
         random.shuffle(self.samples)
 
     def __len__(self):
@@ -124,7 +128,7 @@ class RepairDataset(Dataset):
     def __getitem__(self, idx):
         row = self.samples[idx]
         img = Image.open(row["path"]).convert("RGB")
-        if row["source"] == "external":
+        if row["source"] == "clinical":
             img = augment_clinical(img)
             mask = np.zeros((IMG_SIZE, IMG_SIZE), np.uint8)
             has_mask = 0.0
@@ -170,16 +174,16 @@ def predict_path(model, path: Path, device):
 
 
 @torch.no_grad()
-def evaluate(model, external, brats_val, device):
+def evaluate(model, clinical, brats_val, device):
     model.eval()
-    ext_ok = 0
-    ext_details = []
-    for row in external:
+    clinical_ok = 0
+    clinical_details = []
+    for row in clinical:
         pred = predict_path(model, Path(row["path"]), device)
         fake_ok = int(pred["is_fake"]) == row["is_fake"]
         tumor_ok = int(pred["has_tumor"]) == row["has_tumor"]
-        ext_ok += int(fake_ok and tumor_ok)
-        ext_details.append(
+        clinical_ok += int(fake_ok and tumor_ok)
+        clinical_details.append(
             (
                 Path(row["path"]).name,
                 row["is_fake"],
@@ -216,7 +220,7 @@ def evaluate(model, external, brats_val, device):
     probe = predict_path(model, AI_ROOT / "dataset" / "train" / "real" / "volume_102_slice_100.png", device)
     n = max(len(sample), 1)
     metrics = {
-        "external_acc": round(ext_ok / max(len(external), 1), 4),
+        "clinical_acc": round(clinical_ok / max(len(clinical), 1), 4),
         "brats_fake_acc": round(fake_ok / n, 4),
         "brats_tumor_acc": round(tumor_ok / n, 4),
         "healthy_fp": healthy_fp,
@@ -226,7 +230,7 @@ def evaluate(model, external, brats_val, device):
         "volume_102_mask": probe["mask_pixels"],
         "n": len(sample),
     }
-    return metrics, ext_details
+    return metrics, clinical_details
 
 
 def passes(metrics, details) -> bool:
@@ -242,7 +246,7 @@ def passes(metrics, details) -> bool:
         fake_ok
         and real_fake_ok
         and healthy_clinical
-        and metrics["external_acc"] >= 0.99
+        and metrics["clinical_acc"] >= 0.99
         and metrics["brats_fake_acc"] >= 0.90
         and metrics["fake_recall"] >= 0.90
         and metrics["healthy_fp"] <= 8
@@ -255,16 +259,16 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("device", device)
     if not BACKUP_CKPT.exists():
-        raise SystemExit("missing texture_detector_before_external.pth")
+        raise SystemExit("missing checkpoints/texture_detector_before_clinical.pth")
 
-    external = load_external()
+    clinical = load_clinical()
     records = load_records()
     brats = [r for r in records if r["split"] == "train"]
     brats_val = [r for r in records if r["split"] == "val"]
-    print("external", len(external), "brats_train", len(brats), "brats_val", len(brats_val))
+    print("clinical", len(clinical), "brats_train", len(brats), "brats_val", len(brats_val))
 
     model, payload = load_model(device)
-    before, before_details = evaluate(model, external, brats_val, device)
+    before, before_details = evaluate(model, clinical, brats_val, device)
     print("before", before)
     for item in before_details:
         print(" ", item)
@@ -276,7 +280,7 @@ def main():
     best_metrics = None
 
     for epoch in range(1, EPOCHS + 1):
-        ds = RepairDataset(brats, external)
+        ds = MaskDataset(brats, clinical)
         loader = DataLoader(ds, batch_size=8, shuffle=True, num_workers=0)
         model.train()
         total = 0.0
@@ -292,7 +296,7 @@ def main():
             with torch.amp.autocast("cuda", enabled=device.type == "cuda"):
                 tumor, fake, seg, _ = model(x, tex, use_texture=True)
                 weights = torch.tensor(
-                    [3.0 if src == "external" else 1.0 for src in batch["source"]],
+                    [3.0 if src == "clinical" else 1.0 for src in batch["source"]],
                     device=device,
                 ).unsqueeze(1)
                 fake_loss = F.binary_cross_entropy_with_logits(fake, y_f, reduction="none")
@@ -308,9 +312,9 @@ def main():
             total += float(loss.item())
             n += 1
 
-        metrics, details = evaluate(model, external, brats_val, device)
+        metrics, details = evaluate(model, clinical, brats_val, device)
         score = (
-            metrics["external_acc"]
+            metrics["clinical_acc"]
             + 0.4 * metrics["brats_fake_acc"]
             + 0.3 * metrics["brats_tumor_acc"]
             + 0.2 * metrics["fake_recall"]
@@ -329,11 +333,11 @@ def main():
             best_metrics = metrics
 
     if best_state is None:
-        raise SystemExit("repair did not keep clinical fakes and healthy BraTS slices stable")
+        raise SystemExit("mask pass did not keep clinical fakes and healthy BraTS slices stable")
 
     payload["model_state"] = best_state
     payload["metrics"] = {
-        "repair": "external_clinical_and_brats_masks",
+        "refine": "clinical_scans_and_brats_masks",
         "brats": best_metrics,
     }
     torch.save(payload, OUT_CKPT)

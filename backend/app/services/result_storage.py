@@ -12,7 +12,7 @@ from app.services.encrypted_temp import _encryption_key
 _MAGIC = b"MSR1"
 _NONCE_SIZE = 12
 _STORAGE_ID = re.compile(r"^[0-9a-f]{32}$")
-_IMAGE_NAME = re.compile(r"^[0-9]+_(preview|overlay|heatmap)\.png$")
+_IMAGE_NAME = re.compile(r"^[0-9]+_(preview|overlay|heatmap|gradcam)\.png$")
 
 
 def _results_directory() -> Path:

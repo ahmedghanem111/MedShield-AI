@@ -13,7 +13,7 @@ export function AuthImage({
 }: {
   auditId: number;
   sliceIndex: number;
-  kind: "preview" | "overlay" | "heatmap";
+  kind: "preview" | "overlay" | "heatmap" | "gradcam";
   token: string;
   alt: string;
   className?: string;

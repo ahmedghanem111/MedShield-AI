@@ -35,6 +35,12 @@ class SliceResult(BaseModel):
     bboxes: list[list[int]] = Field(default_factory=list)
     reason: str
     decision: str
+    tumor_type: str | None = None
+    tumor_type_label: str | None = None
+    tumor_type_confidence: float | None = None
+    tumor_type_probabilities: dict[str, float] | None = None
+    diagnosis_withheld: bool = False
+    authenticity_score: float | None = None
 
 
 class AuditSummary(BaseModel):
@@ -47,6 +53,7 @@ class AuditSummary(BaseModel):
     model_name: str
     mean_fake_probability: float
     mean_tumor_probability: float
+    diagnosis_withheld: bool = False
 
 
 class AuditDetailResponse(BaseModel):

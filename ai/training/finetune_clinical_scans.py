@@ -1,8 +1,13 @@
-"""Fine-tune the texture detector on clinical MRI uploads plus BraTS slices."""
+"""Fine-tune the detector on a few extra clinical MRI scans.
+
+The first detector was trained on BraTS and the generated fakes.
+These extra scans are real uploads, so I added them and kept BraTS in the mix.
+"""
 
 from __future__ import annotations
 
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -10,6 +15,10 @@ import torch
 import torch.nn.functional as F
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 from torch.utils.data import DataLoader, Dataset
+
+AI_ROOT = Path(__file__).resolve().parents[1]
+if str(AI_ROOT) not in sys.path:
+    sys.path.insert(0, str(AI_ROOT))
 
 from train_texture_aware_detector import (
     IMG_SIZE,
@@ -19,13 +28,12 @@ from train_texture_aware_detector import (
     to_tensors,
 )
 
-AI_ROOT = Path(__file__).resolve().parent
-EXTERNAL_DIR = AI_ROOT / "external_clinical"
-BACKUP_CKPT = AI_ROOT / "texture_detector_before_external.pth"
+CLINICAL_DIR = AI_ROOT / "extra_scans" / "clinical"
+BACKUP_CKPT = AI_ROOT / "checkpoints" / "texture_detector_before_clinical.pth"
 SEED = 42
 EPOCHS = 8
 BRATS_PER_EPOCH = 2400
-EXTERNAL_REPEATS = 80
+CLINICAL_REPEATS = 80
 LR = 2e-5
 
 
@@ -37,7 +45,7 @@ def set_seed(seed: int = SEED) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def label_external(path: Path) -> dict:
+def label_clinical(path: Path) -> dict:
     name = path.name.lower()
     is_fake = name.startswith("fake")
     has_tumor = is_fake or name.startswith("real4") or name.startswith("real5")
@@ -45,18 +53,18 @@ def label_external(path: Path) -> dict:
         "path": path,
         "is_fake": int(is_fake),
         "has_tumor": int(has_tumor),
-        "source": "external",
+        "source": "clinical",
     }
 
 
-def load_external() -> list[dict]:
+def load_clinical() -> list[dict]:
     rows = []
-    for path in sorted(EXTERNAL_DIR.iterdir()):
+    for path in sorted(CLINICAL_DIR.iterdir()):
         if path.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
             continue
-        rows.append(label_external(path))
+        rows.append(label_clinical(path))
     if len(rows) < 8:
-        raise SystemExit("external_clinical does not contain the labeled MRI set")
+        raise SystemExit("extra_scans/clinical does not contain the labeled MRI set")
     return rows
 
 
@@ -80,7 +88,7 @@ def augment_clinical(img: Image.Image) -> Image.Image:
 
 
 class MixedDataset(Dataset):
-    def __init__(self, brats_rows: list[dict], external_rows: list[dict]):
+    def __init__(self, brats_rows: list[dict], clinical_rows: list[dict]):
         self.samples = []
         if brats_rows:
             chosen = random.sample(brats_rows, min(BRATS_PER_EPOCH, len(brats_rows)))
@@ -93,8 +101,8 @@ class MixedDataset(Dataset):
                         "source": "brats",
                     }
                 )
-        for _ in range(EXTERNAL_REPEATS):
-            self.samples.extend(external_rows)
+        for _ in range(CLINICAL_REPEATS):
+            self.samples.extend(clinical_rows)
         random.shuffle(self.samples)
 
     def __len__(self):
@@ -103,7 +111,7 @@ class MixedDataset(Dataset):
     def __getitem__(self, idx):
         row = self.samples[idx]
         img = Image.open(row["path"]).convert("RGB")
-        if row["source"] == "external":
+        if row["source"] == "clinical":
             img = augment_clinical(img)
         else:
             img = img.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR)
@@ -175,17 +183,18 @@ def main():
     set_seed()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("device", device)
+    BACKUP_CKPT.parent.mkdir(parents=True, exist_ok=True)
     if not BACKUP_CKPT.exists():
         BACKUP_CKPT.write_bytes(OUT_CKPT.read_bytes())
 
-    external = load_external()
+    clinical = load_clinical()
     brats = [r for r in load_records() if r["split"] == "train"]
     brats_val = [r for r in load_records() if r["split"] == "val"]
-    print("external", len(external), "brats_train", len(brats), "brats_val", len(brats_val))
+    print("clinical", len(clinical), "brats_train", len(brats), "brats_val", len(brats_val))
 
     model, payload = load_model(device)
-    before_ext, before_details = score_paths(model, external, device)
-    print("before external acc", round(before_ext, 4))
+    before_acc, before_details = score_paths(model, clinical, device)
+    print("before clinical acc", round(before_acc, 4))
     for item in before_details:
         print(" ", item)
 
@@ -195,7 +204,7 @@ def main():
     best_state = None
 
     for epoch in range(1, EPOCHS + 1):
-        ds = MixedDataset(brats, external)
+        ds = MixedDataset(brats, clinical)
         loader = DataLoader(ds, batch_size=8, shuffle=True, num_workers=0)
         model.train()
         total = 0.0
@@ -208,9 +217,9 @@ def main():
             y_t = batch["tumor"].to(device)
             with torch.amp.autocast("cuda", enabled=device.type == "cuda"):
                 tumor, fake, _, _ = model(x, tex, use_texture=True)
-                # External clinical images matter more because the old model missed them.
+                # The extra clinical scans were the ones the old model missed.
                 weights = torch.tensor(
-                    [3.0 if src == "external" else 1.0 for src in batch["source"]],
+                    [3.0 if src == "clinical" else 1.0 for src in batch["source"]],
                     device=device,
                 ).unsqueeze(1)
                 fake_loss = F.binary_cross_entropy_with_logits(fake, y_f, reduction="none")
@@ -222,12 +231,12 @@ def main():
             total += float(loss.item())
             n += 1
 
-        ext_acc, details = score_paths(model, external, device)
+        clinical_acc, details = score_paths(model, clinical, device)
         brats_metrics = brats_accuracy(model, brats_val, device)
-        score = ext_acc + 0.35 * brats_metrics["acc"]
+        score = clinical_acc + 0.35 * brats_metrics["acc"]
         print(
             f"epoch {epoch}/{EPOCHS} loss={total / max(n, 1):.4f} "
-            f"external_acc={ext_acc:.4f} brats={brats_metrics}",
+            f"clinical_acc={clinical_acc:.4f} brats={brats_metrics}",
             flush=True,
         )
         for item in details:
@@ -240,17 +249,17 @@ def main():
         raise SystemExit("fine-tune did not keep BraTS accuracy high enough")
 
     model.load_state_dict(best_state)
-    ext_acc, details = score_paths(model, external, device)
+    clinical_acc, details = score_paths(model, clinical, device)
     brats_metrics = brats_accuracy(model, brats_val, device, limit=800)
-    print("best external acc", round(ext_acc, 4), "brats", brats_metrics)
+    print("best clinical acc", round(clinical_acc, 4), "brats", brats_metrics)
     for item in details:
         print(" ", item)
 
     payload["model_state"] = best_state
     payload["metrics"] = {
-        "external_acc": ext_acc,
+        "clinical_acc": clinical_acc,
         "brats": brats_metrics,
-        "finetune": "external_clinical",
+        "finetune": "clinical_scans",
     }
     torch.save(payload, OUT_CKPT)
     print("saved", OUT_CKPT.name)

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.db.database import Base, engine, ensure_audit_columns
 from app.db import base
+from app.api.analyze_api import router as analyze_router
 from app.api.auth_api import router as auth_router
 from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.api.upload_api import router as upload_router
@@ -26,6 +27,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(upload_router)
+app.include_router(analyze_router)
 
 
 @app.get("/")

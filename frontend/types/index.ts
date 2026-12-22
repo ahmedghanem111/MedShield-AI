@@ -39,6 +39,12 @@ export interface SliceResult {
   bboxes: number[][];
   reason: string;
   decision: string;
+  tumor_type?: string | null;
+  tumor_type_label?: string | null;
+  tumor_type_confidence?: number | null;
+  tumor_type_probabilities?: Record<string, number> | null;
+  diagnosis_withheld?: boolean;
+  authenticity_score?: number | null;
 }
 export interface AuditSummary {
   slices_count: number;
@@ -50,7 +56,15 @@ export interface AuditSummary {
   model_name: string;
   mean_fake_probability: number;
   mean_tumor_probability: number;
+  diagnosis_withheld?: boolean;
 }
+
+export type SampleItem = {
+  id: string;
+  kind: string;
+  filename: string;
+  url: string;
+};
 export interface AuditDetailResponse extends AuditStatusResponse {
   error_message?: string | null;
   summary?: AuditSummary | null;

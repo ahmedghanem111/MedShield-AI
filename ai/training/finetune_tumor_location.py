@@ -1,13 +1,14 @@
-"""Teach the detector where the tumor is on a Gemini brain MRI.
+"""Fine-tune tumor location on one extra MRI case.
 
-Fake detection already works on this image. The segmentation head marked the
-opposite hemisphere, so this pass adds the visible lesion mask while keeping
-BraTS masks and the labeled clinical scans in the loss.
+The detector already said this scan was fake.
+The mask was on the wrong side of the brain, so I added the tumor mask
+and kept BraTS masks plus the clinical scans in the loss.
 """
 
 from __future__ import annotations
 
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,10 @@ import torch
 import torch.nn.functional as F
 from PIL import Image, ImageEnhance, ImageOps
 from torch.utils.data import DataLoader, Dataset
+
+AI_ROOT = Path(__file__).resolve().parents[1]
+if str(AI_ROOT) not in sys.path:
+    sys.path.insert(0, str(AI_ROOT))
 
 from train_texture_aware_detector import (
     IMG_SIZE,
@@ -26,16 +31,15 @@ from train_texture_aware_detector import (
     to_tensors,
 )
 
-AI_ROOT = Path(__file__).resolve().parent
-GEMINI_IMAGE = AI_ROOT / "external_gemini" / "gemini_tumor_axial.png"
-GEMINI_MASK = AI_ROOT / "external_gemini" / "gemini_tumor_axial_mask.png"
-EXTERNAL_DIR = AI_ROOT / "external_clinical"
-BACKUP_CKPT = AI_ROOT / "texture_detector_before_gemini.pth"
+CASE_IMAGE = AI_ROOT / "extra_scans" / "tumor_case" / "tumor_axial.png"
+CASE_MASK = AI_ROOT / "extra_scans" / "tumor_case" / "tumor_axial_mask.png"
+CLINICAL_DIR = AI_ROOT / "extra_scans" / "clinical"
+BACKUP_CKPT = AI_ROOT / "checkpoints" / "texture_detector_before_location.pth"
 SEED = 7
 EPOCHS = 5
 BRATS_PER_EPOCH = 900
-EXTERNAL_REPEATS = 16
-GEMINI_REPEATS = 240
+CLINICAL_REPEATS = 16
+CASE_REPEATS = 240
 LR = 2e-5
 
 
@@ -47,7 +51,7 @@ def set_seed(seed: int = SEED) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def label_external(path: Path) -> dict:
+def label_clinical(path: Path) -> dict:
     name = path.name.lower()
     is_fake = name.startswith("fake")
     has_tumor = is_fake or name.startswith("real4") or name.startswith("real5")
@@ -56,16 +60,16 @@ def label_external(path: Path) -> dict:
         "mask_path": None,
         "is_fake": int(is_fake),
         "has_tumor": int(has_tumor),
-        "source": "external",
+        "source": "clinical",
     }
 
 
-def load_external() -> list[dict]:
+def load_clinical() -> list[dict]:
     rows = []
-    for path in sorted(EXTERNAL_DIR.iterdir()):
+    for path in sorted(CLINICAL_DIR.iterdir()):
         if path.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
             continue
-        rows.append(label_external(path))
+        rows.append(label_clinical(path))
     return rows
 
 
@@ -95,8 +99,8 @@ def augment_pair(img: Image.Image, mask: np.ndarray | None, clinical: bool):
     return out, (mask_arr > 127).astype(np.uint8)
 
 
-class GeminiDataset(Dataset):
-    def __init__(self, brats_rows, external_rows):
+class LocationDataset(Dataset):
+    def __init__(self, brats_rows, clinical_rows):
         healthy = [r for r in brats_rows if not r["has_tumor"] and not r["is_fake"]]
         tumor = [r for r in brats_rows if r["has_tumor"] and not r["is_fake"]]
         fake = [r for r in brats_rows if r["is_fake"]]
@@ -113,16 +117,16 @@ class GeminiDataset(Dataset):
                         "source": "brats",
                     }
                 )
-        for _ in range(EXTERNAL_REPEATS):
-            self.samples.extend(external_rows)
-        gemini = {
-            "path": GEMINI_IMAGE,
-            "mask_path": GEMINI_MASK,
+        for _ in range(CLINICAL_REPEATS):
+            self.samples.extend(clinical_rows)
+        extra_case = {
+            "path": CASE_IMAGE,
+            "mask_path": CASE_MASK,
             "is_fake": 1,
             "has_tumor": 1,
-            "source": "gemini",
+            "source": "tumor_case",
         }
-        self.samples.extend([gemini] * GEMINI_REPEATS)
+        self.samples.extend([extra_case] * CASE_REPEATS)
         random.shuffle(self.samples)
 
     def __len__(self):
@@ -135,7 +139,7 @@ class GeminiDataset(Dataset):
             mask = read_mask(row.get("mask_path"))
             img, mask = augment_pair(img, mask, clinical=False)
             has_mask = 1.0
-        elif row["source"] == "gemini":
+        elif row["source"] == "tumor_case":
             mask = read_mask(row["mask_path"])
             img, mask = augment_pair(img, mask, clinical=True)
             has_mask = 1.0
@@ -187,21 +191,21 @@ def iou(pred_mask, true_mask) -> float:
 
 
 @torch.no_grad()
-def evaluate(model, external, device):
+def evaluate(model, clinical, device):
     model.eval()
-    gemini = predict_path(model, GEMINI_IMAGE, device)
-    true_mask = read_mask(GEMINI_MASK).astype(bool)
-    gemini_iou = iou(gemini["mask"], true_mask)
-    flipped = Image.open(GEMINI_IMAGE).convert("RGB").transpose(Image.FLIP_LEFT_RIGHT)
-    flipped_path = AI_ROOT / "external_gemini" / "_flip_eval.png"
+    case = predict_path(model, CASE_IMAGE, device)
+    true_mask = read_mask(CASE_MASK).astype(bool)
+    case_iou = iou(case["mask"], true_mask)
+    flipped = Image.open(CASE_IMAGE).convert("RGB").transpose(Image.FLIP_LEFT_RIGHT)
+    flipped_path = AI_ROOT / "extra_scans" / "tumor_case" / "_flip_eval.png"
     flipped.save(flipped_path)
-    gemini_flip = predict_path(model, flipped_path, device)
+    case_flip = predict_path(model, flipped_path, device)
     flip_mask = np.fliplr(true_mask)
-    flip_iou = iou(gemini_flip["mask"], flip_mask)
+    flip_iou = iou(case_flip["mask"], flip_mask)
 
     clinical_ok = 0
     details = []
-    for row in external:
+    for row in clinical:
         pred = predict_path(model, Path(row["path"]), device)
         fake_ok = int(pred["prob_fake"] >= 0.5) == row["is_fake"]
         tumor_ok = int((pred["prob_tumor"] >= 0.5) or pred["mask_pixels"] >= 32) == row["has_tumor"]
@@ -219,14 +223,14 @@ def evaluate(model, external, device):
     healthy = predict_path(model, AI_ROOT / "dataset" / "train" / "real" / "volume_102_slice_100.png", device)
     fake_brats = predict_path(model, AI_ROOT / "fake_images" / "volume_11_slice_100.png", device)
     metrics = {
-        "gemini_fake": round(gemini["prob_fake"], 4),
-        "gemini_tumor": round(gemini["prob_tumor"], 4),
-        "gemini_iou": round(gemini_iou, 4),
-        "gemini_cx": None if gemini["cx"] is None else round(gemini["cx"], 1),
-        "gemini_mask": gemini["mask_pixels"],
+        "case_fake": round(case["prob_fake"], 4),
+        "case_tumor": round(case["prob_tumor"], 4),
+        "case_iou": round(case_iou, 4),
+        "case_cx": None if case["cx"] is None else round(case["cx"], 1),
+        "case_mask": case["mask_pixels"],
         "flip_iou": round(flip_iou, 4),
-        "flip_cx": None if gemini_flip["cx"] is None else round(gemini_flip["cx"], 1),
-        "clinical_acc": round(clinical_ok / max(len(external), 1), 4),
+        "flip_cx": None if case_flip["cx"] is None else round(case_flip["cx"], 1),
+        "clinical_acc": round(clinical_ok / max(len(clinical), 1), 4),
         "healthy_mask": healthy["mask_pixels"],
         "healthy_tumor": round(healthy["prob_tumor"], 4),
         "brats_fake": round(fake_brats["prob_fake"], 4),
@@ -237,12 +241,12 @@ def evaluate(model, external, device):
 
 def passes(metrics) -> bool:
     return (
-        metrics["gemini_fake"] >= 0.5
-        and metrics["gemini_tumor"] >= 0.5
-        and metrics["gemini_iou"] >= 0.35
+        metrics["case_fake"] >= 0.5
+        and metrics["case_tumor"] >= 0.5
+        and metrics["case_iou"] >= 0.35
         and metrics["flip_iou"] >= 0.30
-        and metrics["gemini_cx"] is not None
-        and metrics["gemini_cx"] < 120
+        and metrics["case_cx"] is not None
+        and metrics["case_cx"] < 120
         and metrics["flip_cx"] is not None
         and metrics["flip_cx"] > 136
         and metrics["clinical_acc"] >= 0.99
@@ -257,15 +261,16 @@ def main():
     set_seed()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("device", device)
-    if not GEMINI_IMAGE.exists() or not GEMINI_MASK.exists():
-        raise SystemExit("missing Gemini image or mask")
+    if not CASE_IMAGE.exists() or not CASE_MASK.exists():
+        raise SystemExit("missing extra tumor case image or mask")
+    BACKUP_CKPT.parent.mkdir(parents=True, exist_ok=True)
     if not BACKUP_CKPT.exists():
         BACKUP_CKPT.write_bytes(OUT_CKPT.read_bytes())
 
-    external = load_external()
+    clinical = load_clinical()
     brats = [r for r in load_records() if r["split"] == "train"]
     model, payload = load_model(device)
-    before, before_details = evaluate(model, external, device)
+    before, before_details = evaluate(model, clinical, device)
     print("before", before)
     for item in before_details:
         print(" ", item)
@@ -277,7 +282,7 @@ def main():
     best_metrics = None
 
     for epoch in range(1, EPOCHS + 1):
-        ds = GeminiDataset(brats, external)
+        ds = LocationDataset(brats, clinical)
         loader = DataLoader(ds, batch_size=8, shuffle=True, num_workers=0)
         model.train()
         total = 0.0
@@ -293,19 +298,19 @@ def main():
             with torch.amp.autocast("cuda", enabled=device.type == "cuda"):
                 tumor, fake, seg, _ = model(x, tex, use_texture=True)
                 weights = torch.tensor(
-                    [4.0 if src == "gemini" else 2.0 if src == "external" else 1.0 for src in batch["source"]],
+                    [4.0 if src == "tumor_case" else 2.0 if src == "clinical" else 1.0 for src in batch["source"]],
                     device=device,
                 ).unsqueeze(1)
                 fake_loss = F.binary_cross_entropy_with_logits(fake, y_f, reduction="none")
                 tumor_loss = F.binary_cross_entropy_with_logits(tumor, y_t, reduction="none")
                 loss = ((fake_loss + tumor_loss) * weights).mean()
                 sources = list(batch["source"])
-                gemini_sel = torch.tensor([src == "gemini" for src in sources], device=device)
+                case_sel = torch.tensor([src == "tumor_case" for src in sources], device=device)
                 brats_sel = torch.tensor([src == "brats" for src in sources], device=device)
-                if bool(gemini_sel.any()):
+                if bool(case_sel.any()):
                     loss = loss + 3.0 * (
-                        dice_loss(seg[gemini_sel], mask[gemini_sel])
-                        + F.binary_cross_entropy_with_logits(seg[gemini_sel], mask[gemini_sel])
+                        dice_loss(seg[case_sel], mask[case_sel])
+                        + F.binary_cross_entropy_with_logits(seg[case_sel], mask[case_sel])
                     )
                 if bool(brats_sel.any()):
                     loss = loss + (
@@ -318,8 +323,8 @@ def main():
             total += float(loss.item())
             n += 1
 
-        metrics, details = evaluate(model, external, device)
-        score = metrics["gemini_iou"] + 0.5 * metrics["flip_iou"] + 0.2 * metrics["clinical_acc"]
+        metrics, details = evaluate(model, clinical, device)
+        score = metrics["case_iou"] + 0.5 * metrics["flip_iou"] + 0.2 * metrics["clinical_acc"]
         print(f"epoch {epoch}/{EPOCHS} loss={total / max(n, 1):.4f} score={score:.4f} {metrics}", flush=True)
         for item in details:
             print(" ", item)
@@ -328,15 +333,15 @@ def main():
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             best_metrics = metrics
 
-    flip_eval = AI_ROOT / "external_gemini" / "_flip_eval.png"
+    flip_eval = AI_ROOT / "extra_scans" / "tumor_case" / "_flip_eval.png"
     if flip_eval.exists():
         flip_eval.unlink()
 
     if best_state is None:
-        raise SystemExit("Gemini tumor fine-tune did not localize the lesion without breaking the other scans")
+        raise SystemExit("tumor location fine-tune did not mark the lesion without breaking the other scans")
 
     payload["model_state"] = best_state
-    payload["metrics"] = {"gemini_tumor": best_metrics}
+    payload["metrics"] = {"tumor_location": best_metrics}
     torch.save(payload, OUT_CKPT)
     print("saved", OUT_CKPT.name, best_metrics)
 

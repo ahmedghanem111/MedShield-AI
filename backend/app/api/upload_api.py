@@ -265,7 +265,7 @@ def get_audit_slice_image(
     user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
-    if kind not in {"preview", "overlay", "heatmap"}:
+    if kind not in {"preview", "overlay", "heatmap", "gradcam"}:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image not found")
 
     audit = (

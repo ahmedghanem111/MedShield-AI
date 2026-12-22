@@ -1,0 +1,71 @@
+{
+  "macro_f1": 0.9610424471255328,
+  "accuracy": 0.9621212121212122,
+  "per_class": {
+    "glioma": {
+      "precision": 1.0,
+      "recall": 0.8523316062176166,
+      "f1": 0.9202797202797203,
+      "support": 386.0
+    },
+    "meningioma": {
+      "precision": 0.9103448275862069,
+      "recall": 0.9949748743718593,
+      "f1": 0.9507803121248499,
+      "support": 398.0
+    },
+    "notumor": {
+      "precision": 0.9523809523809523,
+      "recall": 1.0,
+      "f1": 0.975609756097561,
+      "support": 400.0
+    },
+    "pituitary": {
+      "precision": 0.9975,
+      "recall": 0.9975,
+      "f1": 0.9975,
+      "support": 400.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      329,
+      38,
+      19,
+      0
+    ],
+    [
+      0,
+      396,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      400,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      399
+    ]
+  ],
+  "roc_auc_ovr": {
+    "glioma": 0.9859718702154714,
+    "meningioma": 0.9952937113900022,
+    "notumor": 0.9995418074324325,
+    "pituitary": 0.9999852195945945
+  },
+  "pr_auc_ovr": {
+    "glioma": 0.9745672291380999,
+    "meningioma": 0.9794795404080809,
+    "notumor": 0.9981836257368615,
+    "pituitary": 0.999956295277749
+  },
+  "n_test": 1584,
+  "checkpoint_epoch": 14,
+  "dataset": "masoudnickparvar/brain-tumor-mri-dataset"
+}
